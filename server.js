@@ -188,56 +188,218 @@ const seedDatabase = async () => {
         {
           id: 1,
           category: 'sarees',
-          title: 'Crimson Silk Banarasi Saree',
-          img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=600&auto=format&fit=crop',
-          location: 'City Palace, Jaipur',
-          model: 'Heritage Indian Model',
-          time: 'Outdoor Golden Hour'
+          title: 'Royal Crimson Banarasi Saree',
+          img: '/after_saree.png',
+          location: 'City Palace, Udaipur',
+          model: 'Royal Empress Model',
+          time: 'Palace Golden Hour'
         },
         {
           id: 2,
           category: 'sarees',
-          title: 'Golden Zari Ivory Kanjeevaram',
-          img: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?q=80&w=600&auto=format&fit=crop',
-          location: 'Luxury Heritage Villa',
-          model: 'Classic South Indian Model',
-          time: 'Soft Interior Window Light'
+          title: 'Imperial Emerald Chanderi Saree',
+          img: '/model_green.png',
+          location: 'Heritage Haveli, Jaipur',
+          model: 'Elegant North Indian Model',
+          time: 'Warm Evening Light'
         },
         {
           id: 3,
           category: 'sarees',
-          title: 'Emerald Chanderi Brocade',
-          img: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?q=80&w=600&auto=format&fit=crop',
-          location: 'Veranda Royal Pavilion',
-          model: 'Modern North Indian Model',
-          time: 'Diffuse Evening Sky'
+          title: 'Kanjeevaram Silk Brocade Saree',
+          img: '/model_purple.png',
+          location: 'Luxury Suite, Taj Mumbai',
+          model: 'Boutique Portrait Model',
+          time: 'Soft Interior Window Light'
         },
         {
           id: 4,
-          category: 'lehengas',
-          title: 'Royal Crimson Velvet Lehenga',
-          img: 'https://images.unsplash.com/photo-1610030470208-eb1a9c39474b?q=80&w=600&auto=format&fit=crop',
-          location: 'Udaipur Palace Lake view',
-          model: 'Bridal Portrait Archetype',
-          time: 'Royal Sunset Glow'
+          category: 'sarees',
+          title: 'Golden Zari Ivory Kanjeevaram Saree',
+          img: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?q=80&w=800&auto=format&fit=crop',
+          location: 'Arambagh Heritage Pavilions',
+          model: 'Classic South Indian Model',
+          time: 'Golden Daylight Sun'
         },
         {
           id: 5,
           category: 'lehengas',
-          title: 'Traditional Gold Zardozi Bridal',
-          img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=600&auto=format&fit=crop',
+          title: 'Royal Crimson Velvet Lehenga',
+          img: 'https://images.unsplash.com/photo-1610030470208-eb1a9c39474b?q=80&w=800&auto=format&fit=crop',
+          location: 'Udaipur Palace Lake View',
+          model: 'Bridal Portrait Archetype',
+          time: 'Royal Sunset Glow'
+        },
+        {
+          id: 6,
+          category: 'lehengas',
+          title: 'Traditional Gold Zardozi Bridal Lehenga',
+          img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=800&auto=format&fit=crop',
           location: 'Royal Haveli Courtyard',
           model: 'Classic North Indian Model',
           time: 'Direct Sunlight & Shadows'
         },
         {
-          id: 6,
+          id: 7,
           category: 'kurtis',
           title: 'Aesthetic Indigo Cotton Kurti',
-          img: 'https://images.unsplash.com/photo-1608963503737-f3329246b7a0?q=80&w=600&auto=format&fit=crop',
+          img: 'https://images.unsplash.com/photo-1608963503737-f3329246b7a0?q=80&w=800&auto=format&fit=crop',
           location: 'Contemporary Cafe, Mumbai',
           model: 'Modern Fusion Archetype',
           time: 'Bright Morning Light'
+        },
+        {
+          id: 8,
+          category: 'kurtis',
+          title: 'Casual Linen Pastel Kurtis',
+          img: 'https://images.unsplash.com/photo-1609357518652-6cf0416f0cbe?q=80&w=800&auto=format&fit=crop',
+          location: 'Minimalist Studio Loft',
+          model: 'Chic Urban Archetype',
+          time: 'Clean Daylight Studio'
+        },
+        {
+          id: 9,
+          category: 'jewelry',
+          title: 'Antique Polki Royal Necklace',
+          img: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800&auto=format&fit=crop',
+          location: 'Fine Art Studio Portrait',
+          model: 'Classic Indian Model',
+          time: 'Dramatic Chiaroscuro Studio'
+        },
+        {
+          id: 10,
+          category: 'jewelry',
+          title: 'Heritage Temple Gold Bangles',
+          img: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=800&auto=format&fit=crop',
+          location: 'Fine Art Studio Portrait',
+          model: 'Heritage Indian Model',
+          time: 'Warm Ambient Studio'
+        },
+        {
+          id: 11,
+          category: 'sarees',
+          title: 'Vibrant Sunshine Yellow Silk Saree',
+          img: 'https://images.unsplash.com/photo-1618220179428-22790b461013?q=80&w=800&auto=format&fit=crop',
+          location: 'Jaisalmer Desert Haveli',
+          model: 'Chic Festive Archetype',
+          time: 'Bright Mid-day Sun'
+        },
+        {
+          id: 12,
+          category: 'sarees',
+          title: 'Classic Red Banarasi Bridal Saree',
+          img: 'https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?q=80&w=800&auto=format&fit=crop',
+          location: 'Sacred Temple Pavilions, Varanasi',
+          model: 'Bridal Traditional Model',
+          time: 'Early Dawn Ambient Light'
+        },
+        {
+          id: 13,
+          category: 'sarees',
+          title: 'Modern Indigo Georgette Saree',
+          img: 'https://images.unsplash.com/photo-1631856955409-dfb5c2a13f70?q=80&w=800&auto=format&fit=crop',
+          location: 'Marine Drive Horizon, Mumbai',
+          model: 'Contemporary Indigo Muse',
+          time: 'Overcast Evening Light'
+        },
+        {
+          id: 14,
+          category: 'lehengas',
+          title: 'Deep Maroon Velvet Embroidered Lehenga',
+          img: 'https://images.unsplash.com/photo-1614975058789-41316d0e2e9c?q=80&w=800&auto=format&fit=crop',
+          location: 'Mehrangarh Fort Veranda',
+          model: 'Regal Rajputana Bride',
+          time: 'Golden Sun Rays'
+        },
+        {
+          id: 15,
+          category: 'lehengas',
+          title: 'Peacock Blue Silk Lehenga Choli',
+          img: 'https://images.unsplash.com/photo-1612459284970-e8f027596582?q=80&w=800&auto=format&fit=crop',
+          location: 'Luxury Palace Terrace, Udaipur',
+          model: 'Modern Ethnic Empress',
+          time: 'Misty Blue Hour Sunset'
+        },
+        {
+          id: 16,
+          category: 'kurtis',
+          title: 'Emerald Green Floral A-Line Kurti',
+          img: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?q=80&w=800&auto=format&fit=crop',
+          location: 'Chic Botanical Gardens, Pune',
+          model: 'Elegant Everyday Muse',
+          time: 'Soft Filtered Forest Sun'
+        },
+        {
+          id: 17,
+          category: 'lehengas',
+          title: 'Imperial Ivory Gold Chanderi Lehenga',
+          img: 'https://images.unsplash.com/photo-1596783074918-c84cb06531ca?q=80&w=800&auto=format&fit=crop',
+          location: 'Royal Gardens, Gwalior',
+          model: 'Imperial Heritage Muse',
+          time: 'Dusk Golden Glow'
+        },
+        {
+          id: 18,
+          category: 'jewelry',
+          title: 'Heritage Royal Jhumka Earrings',
+          img: 'https://images.unsplash.com/photo-1611601679655-7c8bc197f0c6?q=80&w=800&auto=format&fit=crop',
+          location: 'Fine Art Portrait Studio',
+          model: 'Elite Heritage Muse',
+          time: 'Dramatic Chiaroscuro'
+        },
+        {
+          id: 19,
+          category: 'lehengas',
+          title: 'Maroon Zardozi Velvet Bridal Lehenga',
+          img: 'https://images.unsplash.com/photo-1631857455684-a54a2f03665f?q=80&w=800&auto=format&fit=crop',
+          location: 'Vintage Palace Suite, Jaipur',
+          model: 'Royal Rajputana Bride',
+          time: 'Cinematic Ambient Light'
+        },
+        {
+          id: 20,
+          category: 'kurtis',
+          title: 'Contemporary Pastel Floral Kurti',
+          img: 'https://images.unsplash.com/photo-1621012430307-b4774b78d3cb?q=80&w=800&auto=format&fit=crop',
+          location: 'Minimalist Terrace Garden',
+          model: 'Chic Urban Muse',
+          time: 'Soft Natural Day Light'
+        },
+        {
+          id: 21,
+          category: 'jewelry',
+          title: 'Traditional Gold Wrist cuffs',
+          img: 'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?q=80&w=800&auto=format&fit=crop',
+          location: 'Fine Art Macro Studio',
+          model: 'Traditional Indian Model',
+          time: 'Spotlight Shadow'
+        },
+        {
+          id: 22,
+          category: 'kurtis',
+          title: 'Sage Green Silk Kurti Set',
+          img: 'https://images.unsplash.com/photo-1615486511284-88484a9e224e?q=80&w=800&auto=format&fit=crop',
+          location: 'Premium Boutique Lounge',
+          model: 'Modern Fusion Muse',
+          time: 'Clean Day Light'
+        },
+        {
+          id: 23,
+          category: 'sarees',
+          title: 'Handloom Pink Banarasi Silk Saree',
+          img: 'https://images.unsplash.com/photo-1615486511487-127345d89e61?q=80&w=800&auto=format&fit=crop',
+          location: 'Heritage Archway, Gwalior',
+          model: 'Classic Handloom Muse',
+          time: 'Early Morning Sun Rays'
+        },
+        {
+          id: 24,
+          category: 'lehengas',
+          title: 'Royal Mustard Wedding Lehenga',
+          img: 'https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?q=80&w=800&auto=format&fit=crop',
+          location: 'Rambagh Palace Courtyard',
+          model: 'Elegant Traditional Bride',
+          time: 'Warm Sunset Glow'
         }
       ]);
       console.log('      Portfolio items seed inserted.');
