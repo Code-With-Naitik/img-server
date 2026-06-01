@@ -722,11 +722,15 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`====================================================`);
-  console.log(`   AI Fashion Studio Server Running on Port ${PORT}  `);
-  console.log(`   Environment: ${process.env.NODE_ENV || 'Development'}`);
-  console.log(`   Local API URL: http://localhost:${PORT}/api/status`);
-  console.log(`====================================================`);
-});
+// Start Server only if not running on Vercel
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`====================================================`);
+    console.log(`   AI Fashion Studio Server Running on Port ${PORT}  `);
+    console.log(`   Environment: ${process.env.NODE_ENV || 'Development'}`);
+    console.log(`   Local API URL: http://localhost:${PORT}/api/status`);
+    console.log(`====================================================`);
+  });
+}
+
+export default app;
