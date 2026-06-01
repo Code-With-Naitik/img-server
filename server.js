@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import dns from 'dns';
+import fs from 'fs';
 
 dns.setDefaultResultOrder('ipv4first');
 dotenv.config();
@@ -714,11 +715,702 @@ app.delete('/api/admin/portfolio/:id', async (req, res) => {
   }
 });
 
-// Serve frontend in production environment
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../frontend/dist')));
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend/dist', 'index.html'));
+// Beautiful interactive status dashboard HTML page
+const apiStatusHtmlPage = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Fashion Studio | Neural Graphics Engine API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at center, #101223 0%, #07080f 100%);
+      --glass-bg: rgba(20, 22, 39, 0.6);
+      --glass-border: rgba(255, 255, 255, 0.06);
+      --accent-violet: #7c3aed;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+    .background-glow {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.15) 0%, rgba(0,0,0,0) 70%);
+      top: -100px;
+      left: -100px;
+      z-index: 0;
+      pointer-events: none;
+      animation: drift 20s infinite alternate;
+    }
+    .background-glow-2 {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, rgba(0,0,0,0) 70%);
+      bottom: -150px;
+      right: -150px;
+      z-index: 0;
+      pointer-events: none;
+      animation: drift 25s infinite alternate-reverse;
+    }
+    @keyframes drift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent-violet) 0%, var(--accent-cyan) 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+    }
+    .logo-text h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #fff 40%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo-text p {
+      font-size: 0.75rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: -2px;
+    }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-emerald);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent-emerald);
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .metric-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .metric-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(124, 58, 237, 0.3);
+    }
+    .metric-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .metric-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .metric-footer {
+      font-size: 0.75rem;
+      color: var(--accent-cyan);
+      font-weight: 500;
+    }
+    .metric-footer.success {
+      color: var(--accent-emerald);
+    }
+    .explorer-section {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+    .section-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 1rem;
+    }
+    .section-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .section-header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 900px) {
+      .explorer-grid { grid-template-columns: 1fr; }
+    }
+    .endpoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .endpoint-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .endpoint-item:hover, .endpoint-item.active {
+      background: rgba(124, 58, 237, 0.08);
+      border-color: rgba(124, 58, 237, 0.4);
+      transform: translateX(4px);
+    }
+    .endpoint-item.active {
+      box-shadow: inset 3px 0 0 var(--accent-violet);
+    }
+    .endpoint-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .method-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .method-badge.get {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+    }
+    .method-badge.post {
+      background: rgba(124, 58, 237, 0.15);
+      color: var(--accent-violet);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+    }
+    .endpoint-path {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #fff;
+    }
+    .endpoint-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .terminal-container {
+      background: #05060b;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 380px;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    }
+    .terminal-header {
+      background: #0b0c14;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .terminal-buttons {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .term-btn {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .term-btn.red { background-color: #ef4444; }
+    .term-btn.yellow { background-color: #f59e0b; }
+    .term-btn.green { background-color: #10b981; }
+    .terminal-title {
+      font-size: 0.75rem;
+      font-family: 'Fira Code', monospace;
+      color: var(--text-muted);
+    }
+    .copy-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: color 0.2s;
+    }
+    .copy-btn:hover { color: #fff; }
+    .terminal-body {
+      flex-grow: 1;
+      padding: 1.25rem;
+      overflow-y: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #38bdf8;
+    }
+    .json-key { color: #f472b6; }
+    .json-string { color: #34d399; }
+    .json-number { color: #fb7185; }
+    .json-boolean { color: #38bdf8; }
+    .json-null { color: #a78bfa; }
+    .run-btn {
+      background: linear-gradient(135deg, var(--accent-violet) 0%, #6d28d9 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    }
+    .run-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
+      filter: brightness(1.1);
+    }
+    .run-btn:active {
+      transform: translateY(0);
+    }
+    .loader {
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      border-top: 2px solid #fff;
+      width: 14px;
+      height: 14px;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+    }
+    footer a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="background-glow"></div>
+  <div class="background-glow-2"></div>
+  
+  <div class="container">
+    <header>
+      <div class="logo-container">
+        <div class="logo-icon">AF</div>
+        <div class="logo-text">
+          <h1>AI Fashion Studio</h1>
+          <p>Neural Graphics Engine</p>
+        </div>
+      </div>
+      <div class="status-badge">
+        <div class="pulse-dot"></div>
+        <span>ENGINE OPERATIONAL</span>
+      </div>
+    </header>
+    
+    <div class="grid">
+      <div class="metric-card">
+        <div class="metric-title">API Status</div>
+        <div class="metric-value">Active & Ready</div>
+        <div class="metric-footer success">✓ Serving Serverless Functions</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Database</div>
+        <div class="metric-value">Atlas Cluster</div>
+        <div class="metric-footer success">✓ Connected Successfully</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Environment</div>
+        <div class="metric-value">Vercel Edge</div>
+        <div class="metric-footer">Node.js ES Module Production</div>
+      </div>
+    </div>
+    
+    <div class="explorer-section">
+      <div class="section-header">
+        <h2>Interactive Endpoint Explorer</h2>
+        <p>Select any active route to query the backend database in real-time and preview the JSON response.</p>
+      </div>
+      
+      <div class="explorer-grid">
+        <div class="endpoint-list">
+          <div class="endpoint-item active" data-path="/api/status" data-method="GET" data-desc="Get current heartbeat, server metrics and timestamp.">
+            <div class="endpoint-meta">
+              <span class="method-badge get">GET</span>
+              <span class="endpoint-path">/api/status</span>
+            </div>
+            <div class="endpoint-desc">Server health check & heartbeat.</div>
+          </div>
+          
+          <div class="endpoint-item" data-path="/api/admin/portfolio" data-method="GET" data-desc="Retrieve the complete high-fidelity AI-generated catalog items.">
+            <div class="endpoint-meta">
+              <span class="method-badge get">GET</span>
+              <span class="endpoint-path">/api/admin/portfolio</span>
+            </div>
+            <div class="endpoint-desc">Fetch portfolio showcase catalog items.</div>
+          </div>
+          
+          <div class="endpoint-item" data-path="/api/admin/samples" data-method="GET" data-desc="Retrieve active free GPU trial saree rendering requests.">
+            <div class="endpoint-meta">
+              <span class="method-badge get">GET</span>
+              <span class="endpoint-path">/api/admin/samples</span>
+            </div>
+            <div class="endpoint-desc">Fetch free GPU trial rendering queue.</div>
+          </div>
+          
+          <div class="endpoint-item" data-path="/api/admin/orders" data-method="GET" data-desc="Fetch premium custom design saree fabric orders database.">
+            <div class="endpoint-meta">
+              <span class="method-badge get">GET</span>
+              <span class="endpoint-path">/api/admin/orders</span>
+            </div>
+            <div class="endpoint-desc">Fetch customized design orders list.</div>
+          </div>
+
+          <div class="endpoint-item" data-path="/api/admin/messages" data-method="GET" data-desc="Get client enterprise business inquiry messages.">
+            <div class="endpoint-meta">
+              <span class="method-badge get">GET</span>
+              <span class="endpoint-path">/api/admin/messages</span>
+            </div>
+            <div class="endpoint-desc">Fetch admin contact form queries.</div>
+          </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <button class="run-btn" id="run-request">
+              <div class="loader" id="btn-loader"></div>
+              <span>Execute Request</span>
+            </button>
+            <div id="status-text" style="font-size: 0.8rem; font-weight: 600; color: var(--accent-emerald);"></div>
+          </div>
+          
+          <div class="terminal-container">
+            <div class="terminal-header">
+              <div class="terminal-buttons">
+                <div class="term-btn red"></div>
+                <div class="term-btn yellow"></div>
+                <div class="term-btn green"></div>
+              </div>
+              <div class="terminal-title" id="terminal-url">GET /api/status</div>
+              <button class="copy-btn" id="copy-btn">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586A1 1 0 0115 3.414l4 4A1 1 0 0119.586 8V15a2 2 0 01-2 2h-1.5M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path></svg>
+                Copy
+              </button>
+            </div>
+            <div class="terminal-body" id="json-output">
+              <!-- Initial placeholder content -->
+              <span class="json-string">Click "Execute Request" to run server query.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <footer>
+      <p>&copy; 2026 AI Fashion Studio. All interfaces powered by Vercel Serverless Architecture. Backend is active.</p>
+    </footer>
+  </div>
+  
+  <script>
+    const items = document.querySelectorAll('.endpoint-item');
+    const runBtn = document.getElementById('run-request');
+    const copyBtn = document.getElementById('copy-btn');
+    const btnLoader = document.getElementById('btn-loader');
+    const statusText = document.getElementById('status-text');
+    const termUrl = document.getElementById('terminal-url');
+    const jsonOutput = document.getElementById('json-output');
+    
+    let activePath = '/api/status';
+    let activeMethod = 'GET';
+    
+    items.forEach(item => {
+      item.addEventListener('click', () => {
+        items.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        activePath = item.getAttribute('data-path');
+        activeMethod = item.getAttribute('data-method');
+        termUrl.textContent = \`\${activeMethod} \${activePath}\`;
+        jsonOutput.innerHTML = \`<span style="color: var(--text-muted)">Ready to query \${activePath}. Click Execute.</span>\`;
+        statusText.textContent = '';
+      });
+    });
+    
+    function syntaxHighlight(json) {
+      if (typeof json !== 'string') {
+        json = JSON.stringify(json, undefined, 2);
+      }
+      json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return json.replace(/("(\\\\u[a-zA-Z0-9]{4}|\\\\[^u]|[^\\\\"])*"(\\s*:)?|\\b(true|false|null)\\b|-?\\d+(?:\\.\\d*)?(?:[eE][+\\-]?\\d+)?)/g, function (match) {
+        let cls = 'json-number';
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) {
+            cls = 'json-key';
+          } else {
+            cls = 'json-string';
+          }
+        } else if (/true|false/.test(match)) {
+          cls = 'json-boolean';
+        } else if (/null/.test(match)) {
+          cls = 'json-null';
+        }
+        return '<span class="' + cls + '">' + match + '</span>';
+      });
+    }
+    
+    runBtn.addEventListener('click', async () => {
+      btnLoader.style.display = 'inline-block';
+      runBtn.style.pointerEvents = 'none';
+      jsonOutput.innerHTML = '<span style="color: var(--text-muted)">Streaming packets from neural engine...</span>';
+      
+      const startTime = performance.now();
+      try {
+        const response = await fetch(activePath);
+        const data = await response.json();
+        const duration = Math.round(performance.now() - startTime);
+        
+        statusText.innerHTML = \`STATUS: \${response.status} OK &bull; \${duration}ms\`;
+        statusText.style.color = 'var(--accent-emerald)';
+        
+        jsonOutput.innerHTML = syntaxHighlight(data);
+      } catch (err) {
+        statusText.textContent = 'STATUS: FAILED';
+        statusText.style.color = '#ef4444';
+        jsonOutput.innerHTML = \`<span style="color: #ef4444">Error connecting to edge function:\\n\${err.message}</span>\`;
+      } finally {
+        btnLoader.style.display = 'none';
+        runBtn.style.pointerEvents = 'auto';
+      }
+    });
+    
+    copyBtn.addEventListener('click', () => {
+      const text = jsonOutput.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalText = copyBtn.innerHTML;
+        copyBtn.innerHTML = '✓ Copied';
+        setTimeout(() => {
+          copyBtn.innerHTML = originalText;
+        }, 1500);
+      });
+    });
+
+    // Auto-run first command on load
+    setTimeout(() => runBtn.click(), 300);
+  </script>
+</body>
+</html>`;
+
+// Beautiful 404 page HTML
+const api404HtmlPage = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 | AI Fashion Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: radial-gradient(circle at center, #101223 0%, #07080f 100%);
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      text-align: center;
+      padding: 1rem;
+    }
+    .card {
+      background: rgba(20, 22, 39, 0.6);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 3rem 2rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 5rem;
+      font-weight: 800;
+      margin: 0 0 1rem;
+      background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    p {
+      color: #9ca3af;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+    .btn {
+      background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+      color: #fff;
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>404</h1>
+    <h2>Endpoint Not Found</h2>
+    <p>The requested route does not exist on the Neural Graphics Engine API. Please check the API documentation or visit the status console.</p>
+    <a href="/" class="btn">Return to Console</a>
+  </div>
+</body>
+</html>`;
+
+// Serve frontend in production environment only if it exists
+const frontendDistPath = path.join(__dirname, '../frontend/dist');
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath));
+  app.get('*all', (req, res) => {
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  });
+} else {
+  // Beautiful interactive status page for the Vercel API backend
+  app.get('/', (req, res) => {
+    res.setHeader('Content-Type', 'text/html');
+    res.send(apiStatusHtmlPage);
+  });
+
+  // Gorgeous 404 custom page for any other unmatched routes
+  app.get('*all', (req, res) => {
+    res.status(404).setHeader('Content-Type', 'text/html').send(api404HtmlPage);
   });
 }
 
